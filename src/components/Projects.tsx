@@ -3,10 +3,14 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ExternalLink, Github, Cloud, Globe, Code } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Section, SectionHeading } from "@/components/Section";
+import { glassCardHoverLift, statusColor } from "@/lib/styles";
+import { cn } from "@/lib/utils";
 
 const Projects = () => {
   const projectCategories = {
     cloud: {
+      label: "Cloud & DevOps",
       icon: <Cloud className="h-4 w-4" />,
       projects: [
         {
@@ -36,6 +40,7 @@ const Projects = () => {
       ]
     },
     web3: {
+      label: "Web3 & Blockchain",
       icon: <Globe className="h-4 w-4" />,
       projects: [
         {
@@ -65,6 +70,7 @@ const Projects = () => {
       ]
     },
     frontend: {
+      label: "Frontend & Web",
       icon: <Code className="h-4 w-4" />,
       projects: [
         {
@@ -95,101 +101,74 @@ const Projects = () => {
     }
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "Production":
-      case "Mainnet":
-        return "bg-green-500/10 text-green-400 border-green-500/20";
-      case "Active":
-      case "Beta":
-        return "bg-blue-500/10 text-blue-400 border-blue-500/20";
-      case "Testnet":
-      case "Development":
-        return "bg-yellow-500/10 text-yellow-400 border-yellow-500/20";
-      default:
-        return "bg-gray-500/10 text-gray-400 border-gray-500/20";
-    }
-  };
+  const categories = Object.entries(projectCategories);
 
   return (
-    <section id="projects" className="py-20 bg-gradient-subtle">
-      <div className="container mx-auto px-4">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">
-            <span className="bg-gradient-accent bg-clip-text text-transparent">
-              Featured Projects
-            </span>
-          </h2>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Showcasing real-world implementations across cloud infrastructure, blockchain applications, and modern web development
-          </p>
-        </div>
+    <Section id="projects" className="bg-gradient-subtle">
+      <SectionHeading
+        gradient="accent"
+        title="Featured Projects"
+        subtitle="Showcasing real-world implementations across cloud infrastructure, blockchain applications, and modern web development"
+      />
 
-        <Tabs defaultValue="cloud" className="max-w-6xl mx-auto">
-          <TabsList className="grid w-full grid-cols-3 mb-12">
-            <TabsTrigger value="cloud" className="flex items-center gap-2">
-              <Cloud className="h-4 w-4" />
-              Cloud & DevOps
+      <Tabs defaultValue="cloud" className="max-w-6xl mx-auto">
+        <TabsList className="grid w-full grid-cols-3 mb-12">
+          {categories.map(([category, data]) => (
+            <TabsTrigger key={category} value={category} className="flex items-center gap-2">
+              {data.icon}
+              {data.label}
             </TabsTrigger>
-            <TabsTrigger value="web3" className="flex items-center gap-2">
-              <Globe className="h-4 w-4" />
-              Web3 & Blockchain
-            </TabsTrigger>
-            <TabsTrigger value="frontend" className="flex items-center gap-2">
-              <Code className="h-4 w-4" />
-              Frontend & Web
-            </TabsTrigger>
-          </TabsList>
-
-          {Object.entries(projectCategories).map(([category, data]) => (
-            <TabsContent key={category} value={category}>
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {data.projects.map((project, index) => (
-                  <Card key={index} className="bg-card/50 backdrop-blur-sm border-border/50 hover:border-primary/20 transition-all duration-300 hover:shadow-lg group">
-                    <CardHeader>
-                      <div className="flex items-start justify-between">
-                        <CardTitle className="text-lg group-hover:text-primary transition-colors">
-                          {project.title}
-                        </CardTitle>
-                        <Badge className={`ml-2 ${getStatusColor(project.status)}`}>
-                          {project.status}
-                        </Badge>
-                      </div>
-                      <CardDescription className="text-sm leading-relaxed">
-                        {project.description}
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      <div className="flex flex-wrap gap-1">
-                        {project.tech.map((tech, techIndex) => (
-                          <Badge key={techIndex} variant="outline" className="text-xs">
-                            {tech}
-                          </Badge>
-                        ))}
-                      </div>
-                      <div className="flex gap-2">
-                        <Button variant="outline" size="sm" className="flex items-center gap-2" asChild>
-                          <a href={project.github}>
-                            <Github className="h-3 w-3" />
-                            Code
-                          </a>
-                        </Button>
-                        <Button size="sm" className="flex items-center gap-2" asChild>
-                          <a href={project.demo}>
-                            <ExternalLink className="h-3 w-3" />
-                            Demo
-                          </a>
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </TabsContent>
           ))}
-        </Tabs>
-      </div>
-    </section>
+        </TabsList>
+
+        {categories.map(([category, data]) => (
+          <TabsContent key={category} value={category}>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {data.projects.map((project, index) => (
+                <Card key={index} className={cn(glassCardHoverLift, "group")}>
+                  <CardHeader>
+                    <div className="flex items-start justify-between">
+                      <CardTitle className="text-lg group-hover:text-primary transition-colors">
+                        {project.title}
+                      </CardTitle>
+                      <Badge className={`ml-2 ${statusColor(project.status)}`}>
+                        {project.status}
+                      </Badge>
+                    </div>
+                    <CardDescription className="text-sm leading-relaxed">
+                      {project.description}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="flex flex-wrap gap-1">
+                      {project.tech.map((tech, techIndex) => (
+                        <Badge key={techIndex} variant="outline" className="text-xs">
+                          {tech}
+                        </Badge>
+                      ))}
+                    </div>
+                    <div className="flex gap-2">
+                      <Button variant="outline" size="sm" className="flex items-center gap-2" asChild>
+                        <a href={project.github}>
+                          <Github className="h-3 w-3" />
+                          Code
+                        </a>
+                      </Button>
+                      <Button size="sm" className="flex items-center gap-2" asChild>
+                        <a href={project.demo}>
+                          <ExternalLink className="h-3 w-3" />
+                          Demo
+                        </a>
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+        ))}
+      </Tabs>
+    </Section>
   );
 };
 
