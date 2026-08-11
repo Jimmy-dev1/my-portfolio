@@ -169,13 +169,13 @@ const Projects = () => {
                       </div>
                       <div className="flex gap-2">
                         <Button variant="outline" size="sm" className="flex items-center gap-2" asChild>
-                          <a href={project.github}>
+                          <a href={project.github} target="_blank" rel="noopener noreferrer">
                             <Github className="h-3 w-3" />
                             Code
                           </a>
                         </Button>
                         <Button size="sm" className="flex items-center gap-2" asChild>
-                          <a href={project.demo}>
+                          <a href={project.demo} target="_blank" rel="noopener noreferrer">
                             <ExternalLink className="h-3 w-3" />
                             Demo
                           </a>

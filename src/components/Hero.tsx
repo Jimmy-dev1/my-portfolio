@@ -48,10 +48,10 @@ const Hero = () => {
           </div>
           
           <div className="flex justify-center space-x-6">
-            <a href="https://github.com" className="text-muted-foreground hover:text-primary transition-smooth">
+            <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-smooth">
               <Github className="h-6 w-6" />
             </a>
-            <a href="https://linkedin.com" className="text-muted-foreground hover:text-primary transition-smooth">
+            <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-smooth">
               <Linkedin className="h-6 w-6" />
             </a>
             <a href="mailto:contact@example.com" className="text-muted-foreground hover:text-primary transition-smooth">
