@@ -1,8 +1,16 @@
 import { Button } from "@/components/ui/button";
-import { ArrowDown, Github, Linkedin, Mail } from "lucide-react";
+import { ArrowDown, Mail } from "lucide-react";
 import heroBg from "@/assets/hero-bg.jpg";
+import GradientText from "@/components/GradientText";
+import { email, pickSocialLinks, type SocialLink } from "@/data/profile";
+import { primaryGradientButton } from "@/lib/styles";
 
 const Hero = () => {
+  const heroLinks: SocialLink[] = [
+    ...pickSocialLinks("github", "linkedin"),
+    { id: "email", icon: Mail, name: "Email", url: `mailto:${email}`, color: "" },
+  ];
+
   return (
     <section id="home" className="min-h-screen flex items-center justify-center relative overflow-hidden">
       {/* Background */}
@@ -20,16 +28,12 @@ const Hero = () => {
         <div className="max-w-4xl mx-auto">
           <div className="mb-4">
             <h2 className="text-2xl md:text-3xl font-semibold text-muted-foreground mb-2">
-              <span className="bg-gradient-secondary bg-clip-text text-transparent">
-                AMAGA SALEM OJIMA
-              </span>
+              <GradientText gradient="secondary">AMAGA SALEM OJIMA</GradientText>
             </h2>
           </div>
           
           <h1 className="text-5xl md:text-7xl font-bold mb-6">
-            <span className="bg-gradient-primary bg-clip-text text-transparent">
-              Cloud Engineer
-            </span>
+            <GradientText>Cloud Engineer</GradientText>
           </h1>
           
           <p className="text-xl md:text-2xl text-muted-foreground mb-8 leading-relaxed">
@@ -39,7 +43,7 @@ const Hero = () => {
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
-            <Button size="lg" className="bg-gradient-primary hover:shadow-glow-primary transition-all duration-300">
+            <Button size="lg" className={primaryGradientButton}>
               View Projects
             </Button>
             <Button variant="outline" size="lg" className="border-primary/20 hover:border-primary/40">
@@ -48,15 +52,16 @@ const Hero = () => {
           </div>
           
           <div className="flex justify-center space-x-6">
-            <a href="https://github.com" className="text-muted-foreground hover:text-primary transition-smooth">
-              <Github className="h-6 w-6" />
-            </a>
-            <a href="https://linkedin.com" className="text-muted-foreground hover:text-primary transition-smooth">
-              <Linkedin className="h-6 w-6" />
-            </a>
-            <a href="mailto:contact@example.com" className="text-muted-foreground hover:text-primary transition-smooth">
-              <Mail className="h-6 w-6" />
-            </a>
+            {heroLinks.map((link) => (
+              <a
+                key={link.id}
+                href={link.url}
+                aria-label={link.name}
+                className="text-muted-foreground hover:text-primary transition-smooth"
+              >
+                <link.icon className="h-6 w-6" />
+              </a>
+            ))}
           </div>
         </div>
       </div>
