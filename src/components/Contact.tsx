@@ -3,8 +3,52 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Mail, Phone, MapPin, Github, Linkedin, Twitter, Instagram } from "lucide-react";
+import { FormEvent } from "react";
+import { toast } from "sonner";
+import { z } from "zod";
+
+const CONTACT_EMAIL = "salemagama215@gmail.com";
+
+const messageSchema = z.object({
+  firstName: z.string().trim().min(1, "First name is required"),
+  lastName: z.string().trim().min(1, "Last name is required"),
+  email: z.string().trim().email("Enter a valid email address"),
+  subject: z.string().trim().min(1, "Subject is required"),
+  message: z.string().trim().min(10, "Message must be at least 10 characters"),
+});
 
 const Contact = () => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = Object.fromEntries(new FormData(form));
+    const parsed = messageSchema.safeParse(values);
+
+    if (!parsed.success) {
+      toast.error("Please fix the form before sending", {
+        description: parsed.error.issues.map((issue) => issue.message).join(", "),
+      });
+      return;
+    }
+
+    const { firstName, lastName, email, subject, message } = parsed.data;
+    const body = `${message}\n\nFrom: ${firstName} ${lastName} <${email}>`;
+    const mailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+    try {
+      window.location.href = mailto;
+      toast.success("Opening your email client", {
+        description: `If nothing happens, email ${CONTACT_EMAIL} directly.`,
+      });
+      form.reset();
+    } catch (error) {
+      console.error("Failed to open the mail client:", error);
+      toast.error("Could not open your email client", {
+        description: `Please email ${CONTACT_EMAIL} directly.`,
+      });
+    }
+  };
+
   const contactInfo = [
     {
       icon: <Mail className="h-5 w-5" />,
@@ -73,39 +117,43 @@ const Contact = () => {
             <CardHeader>
               <CardTitle className="text-2xl">Send a Message</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">First Name</label>
-                  <Input placeholder="John" />
+            <CardContent>
+              <form className="space-y-6" onSubmit={handleSubmit} noValidate>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium" htmlFor="firstName">First Name</label>
+                    <Input id="firstName" name="firstName" placeholder="John" />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium" htmlFor="lastName">Last Name</label>
+                    <Input id="lastName" name="lastName" placeholder="Doe" />
+                  </div>
                 </div>
+
                 <div className="space-y-2">
-                  <label className="text-sm font-medium">Last Name</label>
-                  <Input placeholder="Doe" />
+                  <label className="text-sm font-medium" htmlFor="email">Email</label>
+                  <Input id="email" name="email" type="email" placeholder="john@example.com" />
                 </div>
-              </div>
-              
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Email</label>
-                <Input type="email" placeholder="john@example.com" />
-              </div>
-              
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Subject</label>
-                <Input placeholder="Project collaboration opportunity" />
-              </div>
-              
-              <div className="space-y-2">
-                <label className="text-sm font-medium">Message</label>
-                <Textarea 
-                  placeholder="Tell me about your project, timeline, and how I can help..."
-                  className="min-h-[120px]"
-                />
-              </div>
-              
-              <Button className="w-full bg-gradient-primary hover:shadow-glow-primary transition-all duration-300">
-                Send Message
-              </Button>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-medium" htmlFor="subject">Subject</label>
+                  <Input id="subject" name="subject" placeholder="Project collaboration opportunity" />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-medium" htmlFor="message">Message</label>
+                  <Textarea
+                    id="message"
+                    name="message"
+                    placeholder="Tell me about your project, timeline, and how I can help..."
+                    className="min-h-[120px]"
+                  />
+                </div>
+
+                <Button type="submit" className="w-full bg-gradient-primary hover:shadow-glow-primary transition-all duration-300">
+                  Send Message
+                </Button>
+              </form>
             </CardContent>
           </Card>
 
